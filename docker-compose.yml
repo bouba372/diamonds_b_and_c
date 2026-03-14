@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+
+  # ─────────────────────────────────────────
+  # Backend API  (api/Dockerfile)
+  # FastAPI — port 8888
+  # ─────────────────────────────────────────
+  mlflow:
+    image: ghcr.io/mlflow/mlflow
+    container_name: mlflow_server
+    ports:
+      - "5005:5000" # On le met sur 5005 pour éviter le conflit avec ton Flask
+    volumes:
+      - ./mlruns:/app/mlruns
+    command: mlflow server --host 0.0.0.0 --port 5000
+  api:
+    build:
+      context: .          # racine du projet (pyproject.toml est à la racine)
+      dockerfile: api/Dockerfile
+    container_name: api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "8888"
+      MODEL_FOLDER: "models"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    depends_on:
+      - mlflow
+    volumes:
+      - ./models:/api/models   # partage les modèles sans rebuild
+      - ./data:/api/data
+    ports:
+      - "8888:8888"
+    networks:
+      - app-network
+
+  # ─────────────────────────────────────────
+  # Frontend Flask  (flask_app/Dockerfile)
+  # Flask — port 5000
+  # ─────────────────────────────────────────
+  flask_app:
+    build:
+      context: ./flask_app   # le Dockerfile copie tout le dossier flask_app
+      dockerfile: Dockerfile
+    container_name: flask_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      API_URL: "http://api:8888"   # adresse interne du service api
+    ports:
+      - "5000:5000"
+    depends_on:
+      - api
+    networks:
+      - app-network
+
+# ─────────────────────────────────────────
+# Réseau partagé
+# ─────────────────────────────────────────
+networks:
+  app-network:
+    driver: bridge

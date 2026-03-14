@@ -47,6 +47,10 @@ build:
 run:
 	 docker run -p ${HOST_PORT}:${PORT} -e PORT=${PORT} ${IMAGE}
 
+# Docker compose
+build_docker_compose:
+	docker compose up -d --build
+
 
 build_gcp :
 	docker build --platform=linux/amd64 -t ${REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${REPOSITORY_NAME}/${IMAGE} --file api/Dockerfile .

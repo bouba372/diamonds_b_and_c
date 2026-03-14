@@ -8,6 +8,10 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score, m
 import loguru
 
 from diamonds.registry import save_model, load_model
+from sklearn.preprocessing import OneHotEncoder
+
+encoder = OneHotEncoder(drop="first", sparse_output=False)
+
 
 logger = loguru.logger
 
@@ -45,9 +49,11 @@ def create_preproc() -> Pipeline:
     Create a preprocessing pipeline.
     """
     cat_pipe = Pipeline(
-    [ ("cat_imp",SimpleImputer(strategy="most_frequent"))
-      ,("ohe",OneHotEncoder(drop="first",sparse_output=False))
-        ])
+    [
+        ("cat_imp", SimpleImputer(strategy="most_frequent")),
+        ("ohe", OneHotEncoder(drop="first", sparse_output=False, handle_unknown="ignore")),
+    ]
+    )
     num_pipe = Pipeline(
     [("knn_imp", KNNImputer(n_neighbors=5))
      ,("scaler", StandardScaler())

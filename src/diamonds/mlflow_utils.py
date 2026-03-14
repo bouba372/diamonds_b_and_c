@@ -25,7 +25,8 @@ def configure_mlflow(
         return
 
     if MLFLOW_TRACKING_URI:
-        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+       # mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+       mlflow.set_tracking_uri("file:///app/mlruns")
     mlflow.set_experiment(experiment_name)
     _CONFIGURED = True
 
